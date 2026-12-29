@@ -1,0 +1,7 @@
+patient_id,city,source_sequence,operation,effective_from,effective_to,current_flag,is_deleted
+P000001,Chittoor,0,INSERT,2024-04-24 00:00:00,2026-12-28 09:00:00,False,False
+P000001,Vellore,101,UPDATE,2026-12-28 09:00:00,2026-12-28 15:00:00,False,False
+P000001,Kadapa,102,UPDATE,2026-12-28 15:00:00,,True,False
+P000002,Tirupati,0,INSERT,2024-05-22 00:00:00,2026-12-28 10:00:00,False,False
+P000002,Tirupati,103,DELETE,2026-12-28 10:00:00,,True,True
+P999001,Tirupati,104,INSERT,2026-12-28 11:00:00,,True,False

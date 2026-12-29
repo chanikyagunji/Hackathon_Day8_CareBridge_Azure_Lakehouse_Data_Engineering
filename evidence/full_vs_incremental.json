@@ -1,0 +1,14 @@
+[
+  {
+    "batch": "day1",
+    "load": "full",
+    "seconds": 45.3,
+    "rows_extracted": 44081
+  },
+  {
+    "batch": "day2",
+    "load": "incremental",
+    "seconds": 39.2,
+    "rows_extracted": 1393
+  }
+]

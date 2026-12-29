@@ -1,0 +1,13 @@
+{
+  "drill": "5_partial_failure",
+  "result": "PASS",
+  "injected": "simulated failure during Gold publication",
+  "completed_stages_at_failure": [
+    "ingest",
+    "silver"
+  ],
+  "consumers_saw_old_gold": true,
+  "watermarks_held": true,
+  "restart_ran_only": "gold",
+  "silver_versions_unchanged": true
+}

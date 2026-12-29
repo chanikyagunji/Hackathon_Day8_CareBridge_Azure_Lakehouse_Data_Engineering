@@ -1,0 +1,290 @@
+{
+  "clinics": {
+    "key": "clinic_id",
+    "order_by": null,
+    "refs": {},
+    "columns": {
+      "clinic_id": {
+        "type": "string",
+        "normalise": "clinic",
+        "required": true
+      },
+      "clinic_name": {
+        "type": "string",
+        "required": true
+      },
+      "city": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "active_flag": {
+        "type": "string",
+        "upper": true
+      }
+    }
+  },
+  "patients": {
+    "key": "patient_id",
+    "order_by": "updated_at",
+    "refs": {},
+    "columns": {
+      "patient_id": {
+        "type": "string",
+        "normalise": "patient",
+        "required": true
+      },
+      "full_name": {
+        "type": "string"
+      },
+      "date_of_birth": {
+        "type": "date"
+      },
+      "city": {
+        "type": "string"
+      },
+      "registration_date": {
+        "type": "date",
+        "required": true
+      },
+      "source_system": {
+        "type": "string"
+      },
+      "updated_at": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "rules": [
+      {
+        "name": "future_dob",
+        "expr": "date_of_birth > current_date()",
+        "severity": "reject"
+      }
+    ]
+  },
+  "appointments": {
+    "key": "appointment_id",
+    "order_by": "updated_at",
+    "refs": {
+      "patient_id": "patients",
+      "clinic_id": "clinics"
+    },
+    "columns": {
+      "appointment_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "patient_id": {
+        "type": "string",
+        "normalise": "patient",
+        "required": true
+      },
+      "clinic_id": {
+        "type": "string",
+        "normalise": "clinic",
+        "required": true
+      },
+      "appointment_datetime": {
+        "type": "timestamp",
+        "required": true
+      },
+      "appointment_status": {
+        "type": "string",
+        "upper": true,
+        "allowed": [
+          "BOOKED",
+          "COMPLETED",
+          "CANCELLED",
+          "NO_SHOW"
+        ],
+        "synonyms": {
+          "DONE": "COMPLETED",
+          "CANCELED": "CANCELLED",
+          "NOSHOW": "NO_SHOW",
+          "NO SHOW": "NO_SHOW"
+        },
+        "required": true
+      },
+      "booking_channel": {
+        "type": "string",
+        "upper": true
+      },
+      "updated_at": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "rules": [
+      {
+        "name": "date_out_of_range",
+        "expr": "appointment_datetime < timestamp'2020-01-01' OR appointment_datetime > timestamp'2030-01-01'",
+        "severity": "reject"
+      },
+      {
+        "name": "unknown_channel",
+        "expr": "booking_channel NOT IN ('APP','WEB','PHONE','WALK_IN','PARTNER')",
+        "severity": "warn"
+      }
+    ]
+  },
+  "visits": {
+    "key": "visit_id",
+    "order_by": "visit_datetime",
+    "refs": {
+      "appointment_id": "appointments",
+      "patient_id": "patients",
+      "clinic_id": "clinics"
+    },
+    "columns": {
+      "visit_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "appointment_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "patient_id": {
+        "type": "string",
+        "normalise": "patient",
+        "required": true
+      },
+      "clinic_id": {
+        "type": "string",
+        "normalise": "clinic",
+        "required": true
+      },
+      "visit_datetime": {
+        "type": "timestamp",
+        "required": true
+      },
+      "visit_type": {
+        "type": "string",
+        "upper": true
+      },
+      "visit_status": {
+        "type": "string",
+        "upper": true,
+        "allowed": [
+          "COMPLETED",
+          "IN_PROGRESS",
+          "ABANDONED"
+        ],
+        "required": true
+      }
+    }
+  },
+  "billing": {
+    "key": "bill_id",
+    "order_by": "updated_at",
+    "refs": {
+      "visit_id": "visits"
+    },
+    "columns": {
+      "bill_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "visit_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "bill_date": {
+        "type": "date",
+        "required": true
+      },
+      "gross_amount": {
+        "type": "decimal(12,2)",
+        "required": true
+      },
+      "discount_amount": {
+        "type": "decimal(12,2)",
+        "required": true
+      },
+      "net_amount": {
+        "type": "decimal(12,2)",
+        "required": true
+      },
+      "bill_status": {
+        "type": "string",
+        "upper": true,
+        "allowed": [
+          "ISSUED",
+          "CORRECTED",
+          "CANCELLED"
+        ],
+        "required": true
+      },
+      "updated_at": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "rules": [
+      {
+        "name": "negative_amount",
+        "expr": "gross_amount < 0 OR discount_amount < 0 OR net_amount < 0",
+        "severity": "reject"
+      },
+      {
+        "name": "net_mismatch",
+        "expr": "abs(gross_amount - discount_amount - net_amount) > 0.01",
+        "severity": "reject"
+      }
+    ]
+  },
+  "payments": {
+    "key": "payment_id",
+    "order_by": "payment_datetime",
+    "refs": {
+      "bill_id": "billing"
+    },
+    "columns": {
+      "payment_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "bill_id": {
+        "type": "string",
+        "upper": true,
+        "required": true
+      },
+      "payment_datetime": {
+        "type": "timestamp",
+        "required": true
+      },
+      "payment_amount": {
+        "type": "decimal(12,2)",
+        "required": true
+      },
+      "payment_status": {
+        "type": "string",
+        "upper": true,
+        "allowed": [
+          "SUCCESS",
+          "FAILED",
+          "REFUNDED"
+        ],
+        "required": true
+      },
+      "payment_reference": {
+        "type": "string"
+      }
+    },
+    "rules": [
+      {
+        "name": "negative_amount",
+        "expr": "payment_amount < 0",
+        "severity": "reject"
+      }
+    ]
+  }
+}

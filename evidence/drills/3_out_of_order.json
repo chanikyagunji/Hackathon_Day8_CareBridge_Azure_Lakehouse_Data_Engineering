@@ -1,0 +1,44 @@
+{
+  "drill": "3_out_of_order",
+  "result": "PASS",
+  "cdc": {
+    "received": 1,
+    "new": 1,
+    "duplicate": 0,
+    "out_of_order": 1,
+    "rejected": 0
+  },
+  "history": [
+    {
+      "source_sequence": "0",
+      "city": "Chittoor",
+      "effective_from": "2024-04-24 00:00:00",
+      "effective_to": "2026-12-28 07:00:00",
+      "current_flag": "False"
+    },
+    {
+      "source_sequence": "100",
+      "city": "Nellore",
+      "effective_from": "2026-12-28 07:00:00",
+      "effective_to": "2026-12-28 09:00:00",
+      "current_flag": "False"
+    },
+    {
+      "source_sequence": "101",
+      "city": "Vellore",
+      "effective_from": "2026-12-28 09:00:00",
+      "effective_to": "2026-12-28 15:00:00",
+      "current_flag": "False"
+    },
+    {
+      "source_sequence": "102",
+      "city": "Kadapa",
+      "effective_from": "2026-12-28 15:00:00",
+      "effective_to": "None",
+      "current_flag": "True"
+    }
+  ],
+  "stale_billing_rows_ignored": 1,
+  "current_city": "Kadapa",
+  "net_revenue_unchanged": true
+}

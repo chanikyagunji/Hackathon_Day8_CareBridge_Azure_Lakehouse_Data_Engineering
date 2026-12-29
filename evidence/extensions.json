@@ -1,0 +1,85 @@
+{
+  "A_config_only_onboarding": {
+    "batch_id": "onboard_lab",
+    "entity": "lab_results",
+    "total": 500,
+    "accepted": 500,
+    "rejected": 0,
+    "duplicate": 0,
+    "inserted": 500,
+    "updated": 0,
+    "unchanged": 0,
+    "stale": 0,
+    "late_arriving": 0,
+    "warnings": 0,
+    "replayed": 0,
+    "unexpected_columns": ""
+  },
+  "B_C_time_travel_cdf": {
+    "time_travel": {
+      "bill_id": "B0000011",
+      "version": [
+        0,
+        1
+      ],
+      "net_amount": [
+        "3934.00",
+        "3834.00"
+      ],
+      "retention_note": "Old versions disappear after VACUUM beyond the retention period (7 days by default)."
+    },
+    "change_data_feed": {
+      "insert": 300,
+      "update_preimage": 25,
+      "update_postimage": 25
+    }
+  },
+  "D_optimise": {
+    "before": {
+      "files": 48,
+      "rows_matched": 1973,
+      "seconds": 0.579
+    },
+    "after": {
+      "files": 1,
+      "rows_matched": 1973,
+      "seconds": 0.161
+    }
+  },
+  "performance_broadcast_join": {
+    "shuffle_join": {
+      "join_operator": "SortMergeJoin",
+      "exchanges_in_plan": 3,
+      "median_seconds": 0.036
+    },
+    "broadcast_join": {
+      "join_operator": "BroadcastHashJoin",
+      "exchanges_in_plan": 2,
+      "median_seconds": 0.025
+    }
+  },
+  "E_lineage": {
+    "kpi": "net revenue, clinic C01, 2026-01",
+    "gold_value": "200116.00",
+    "gold_rows": 75,
+    "silver_sum": "200116.00",
+    "sources": [
+      {
+        "batch_id": "day1",
+        "source_file": "landing/source=billing/ingest_date=2026-12-27/batch_id=day1/extract.csv",
+        "sha256": "e963e7e08420eb833f9081f7d53fa721c29811459461fcab27f21f0a4a551193",
+        "bills_used": 75
+      }
+    ]
+  },
+  "H_freshness_now": {
+    "age_hours": 0.09,
+    "sla_hours": 26,
+    "alert_raised": false
+  },
+  "H_freshness_in_30h_simulated": {
+    "age_hours": 30.09,
+    "sla_hours": 26,
+    "alert_raised": true
+  }
+}

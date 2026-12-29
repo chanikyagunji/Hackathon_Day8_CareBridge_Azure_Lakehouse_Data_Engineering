@@ -1,0 +1,22 @@
+{
+  "drill": "2_duplicate_cdc",
+  "result": "PASS",
+  "replay_stats": [
+    {
+      "received": 7,
+      "new": 0,
+      "duplicate": 7,
+      "out_of_order": 0,
+      "rejected": 0
+    },
+    {
+      "received": 7,
+      "new": 0,
+      "duplicate": 7,
+      "out_of_order": 0,
+      "rejected": 0
+    }
+  ],
+  "dimension_history_unchanged": true,
+  "net_revenue_unchanged": true
+}

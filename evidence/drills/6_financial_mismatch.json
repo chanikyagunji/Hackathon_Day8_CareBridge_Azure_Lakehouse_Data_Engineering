@@ -1,0 +1,71 @@
+{
+  "drill": "6_financial_mismatch",
+  "result": "PASS",
+  "bills_corrected": 25,
+  "revenue_impact_of_corrections": -2500.0,
+  "revenue_from_new_bills": 807299.0,
+  "total_change_in_net_revenue": 804799.0,
+  "bridge_balances": true,
+  "examples": [
+    {
+      "bill_id": "B0000011",
+      "paid": 3934.0,
+      "before": [
+        3934.0,
+        "PAID"
+      ],
+      "after": [
+        3834.0,
+        "OVERPAID"
+      ]
+    },
+    {
+      "bill_id": "B0000012",
+      "paid": 3563.0,
+      "before": [
+        3563.0,
+        "PAID"
+      ],
+      "after": [
+        3463.0,
+        "OVERPAID"
+      ]
+    },
+    {
+      "bill_id": "B0000013",
+      "paid": 2241.0,
+      "before": [
+        2241.0,
+        "PAID"
+      ],
+      "after": [
+        2141.0,
+        "OVERPAID"
+      ]
+    },
+    {
+      "bill_id": "B0000014",
+      "paid": 3942.0,
+      "before": [
+        3942.0,
+        "PAID"
+      ],
+      "after": [
+        3842.0,
+        "OVERPAID"
+      ]
+    },
+    {
+      "bill_id": "B0000015",
+      "paid": 3238.0,
+      "before": [
+        3238.0,
+        "PAID"
+      ],
+      "after": [
+        3138.0,
+        "OVERPAID"
+      ]
+    }
+  ]
+}

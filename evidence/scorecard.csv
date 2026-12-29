@@ -1,0 +1,13 @@
+batch_id,entity,total,accepted,rejected,duplicate,inserted,updated,unchanged,stale,late_arriving,warnings,replayed,unexpected_columns
+day1,clinics,8,8,0,0,8,0,0,0,0,0,0,
+day1,patients,3000,3000,0,0,3000,0,0,0,0,0,0,
+day1,appointments,16044,16040,4,40,16000,0,0,0,0,0,0,
+day1,visits,11134,11134,0,0,11134,0,0,0,0,0,0,
+day1,billing,7241,7239,2,0,7239,0,0,0,0,0,0,
+day1,payments,6654,6654,0,0,6654,0,0,0,0,0,0,
+day2,clinics,8,8,0,0,0,0,8,0,0,0,0,
+day2,patients,66,66,0,0,50,0,16,0,0,0,0,
+day2,appointments,339,338,1,0,300,0,38,0,0,0,1,
+day2,visits,324,324,0,0,300,0,24,0,0,0,0,
+day2,billing,355,355,0,10,300,25,20,0,25,0,0,
+day2,payments,302,302,0,0,283,0,19,0,0,0,0,

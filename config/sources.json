@@ -1,0 +1,110 @@
+{
+  "sources": [
+    {
+      "name": "clinics",
+      "entity": "clinics",
+      "path": "clinics.csv",
+      "format": "csv",
+      "load_type": "full",
+      "watermark_column": null,
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    },
+    {
+      "name": "patients",
+      "entity": "patients",
+      "path": "patients.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "updated_at",
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    },
+    {
+      "name": "appointments",
+      "entity": "appointments",
+      "path": "appointments.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "updated_at",
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    },
+    {
+      "name": "partner_appointments",
+      "entity": "appointments",
+      "path": "partner_appointments.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "modified_on",
+      "lookback_hours": 24,
+      "timezone": "UTC",
+      "timestamp_format": "dd/MM/yyyy HH:mm",
+      "column_map": {
+        "appt_ref": "appointment_id",
+        "pat_ref": "patient_id",
+        "facility_code": "clinic_id",
+        "appt_time": "appointment_datetime",
+        "state": "appointment_status",
+        "channel": "booking_channel",
+        "modified_on": "updated_at"
+      },
+      "value_map": {
+        "appointment_status": {
+          "C": "COMPLETED",
+          "X": "CANCELLED",
+          "NS": "NO_SHOW",
+          "B": "BOOKED"
+        }
+      }
+    },
+    {
+      "name": "visits",
+      "entity": "visits",
+      "path": "visits.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "visit_datetime",
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    },
+    {
+      "name": "billing",
+      "entity": "billing",
+      "path": "billing.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "updated_at",
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    },
+    {
+      "name": "payments",
+      "entity": "payments",
+      "path": "payments.csv",
+      "format": "csv",
+      "load_type": "incremental",
+      "watermark_column": "payment_datetime",
+      "lookback_hours": 24,
+      "timezone": "Asia/Kolkata",
+      "timestamp_format": "yyyy-MM-dd HH:mm:ss",
+      "column_map": {},
+      "value_map": {}
+    }
+  ]
+}

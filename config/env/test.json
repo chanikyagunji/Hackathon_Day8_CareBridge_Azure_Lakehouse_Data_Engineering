@@ -1,0 +1,9 @@
+{
+  "environment": "test",
+  "storage_account": "stcarebridgetest",
+  "key_vault": "kv-carebridge-test",
+  "data_factory": "adf-carebridge-test",
+  "max_reject_rate": 0.05,
+  "max_retries": 2,
+  "freshness_sla_hours": 26
+}

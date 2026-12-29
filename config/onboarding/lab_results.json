@@ -1,0 +1,11 @@
+{
+  "source": {"name": "lab_results", "entity": "lab_results", "path": "lab_results.csv", "format": "csv",
+             "load_type": "incremental", "watermark_column": "reported_at", "lookback_hours": 24,
+             "timezone": "Asia/Kolkata", "timestamp_format": "yyyy-MM-dd HH:mm:ss", "column_map": {}, "value_map": {}},
+  "entity": {"key": "lab_id", "order_by": "reported_at", "refs": {"visit_id": "visits"}, "columns": {
+    "lab_id": {"type": "string", "upper": true, "required": true},
+    "visit_id": {"type": "string", "upper": true, "required": true},
+    "test_code": {"type": "string", "upper": true},
+    "result_status": {"type": "string", "upper": true, "allowed": ["FINAL", "PENDING"], "required": true},
+    "reported_at": {"type": "timestamp", "required": true}}}
+}

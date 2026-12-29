@@ -1,0 +1,7 @@
+batch_id,entity,source,record_key,reasons,source_file,status
+day1,billing,billing,B9000001,"negative_amount,net_mismatch",landing/source=billing/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN
+day1,billing,billing,B9000002,net_mismatch,landing/source=billing/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN
+day1,appointments,appointments,,null_appointment_id,landing/source=appointments/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN
+day1,appointments,appointments,A9000001,invalid_appointment_datetime,landing/source=appointments/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN
+day1,appointments,appointments,A9000002,orphan_clinic_id,landing/source=appointments/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN
+day1,appointments,appointments,A9000003,unknown_appointment_status,landing/source=appointments/ingest_date=2026-12-27/batch_id=day1/extract.csv,OPEN

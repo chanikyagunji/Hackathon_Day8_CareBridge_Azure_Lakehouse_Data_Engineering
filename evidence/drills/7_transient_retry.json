@@ -1,0 +1,14 @@
+{
+  "drill": "7_transient_retry",
+  "result": "PASS",
+  "recovered_after_attempts": [
+    1,
+    2
+  ],
+  "max_attempts": 3,
+  "exhausted_retries_error": "simulated source timeout",
+  "alerts": [
+    "ingestion failed for billing",
+    "simulated source timeout"
+  ]
+}

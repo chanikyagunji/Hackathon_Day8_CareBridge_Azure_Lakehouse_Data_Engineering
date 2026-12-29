@@ -1,0 +1,13 @@
+{
+  "drill": "4_schema_drift",
+  "result": "PASS",
+  "renamed_column": "appointments: required columns missing ['appointment_status']; got ['appointment_id', 'patient_id', 'clinic_id', 'appointment_datetime', 'booking_channel', 'updated_at', 'status']",
+  "compatibility_fix": "column_map status -> appointment_status",
+  "type_change_gate": "billing: reject rate 100.0% above 5%; payments: reject rate 93.7% above 5%",
+  "quarantine_reasons": [
+    "invalid_gross_amount"
+  ],
+  "gold_unchanged_while_blocked": true,
+  "corrected_rerun_matches_clean_run": true,
+  "delta_schema_enforcement_error": "Cannot cast schema, number of fields does not match: 2 vs 14"
+}

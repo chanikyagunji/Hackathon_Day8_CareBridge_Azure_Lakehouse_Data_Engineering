@@ -1,0 +1,9 @@
+{
+  "environment": "prod",
+  "storage_account": "stcarebridgeprod",
+  "key_vault": "kv-carebridge-prod",
+  "data_factory": "adf-carebridge-prod",
+  "max_reject_rate": 0.05,
+  "max_retries": 3,
+  "freshness_sla_hours": 26
+}

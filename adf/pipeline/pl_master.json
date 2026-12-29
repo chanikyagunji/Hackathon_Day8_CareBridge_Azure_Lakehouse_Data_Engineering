@@ -1,0 +1,286 @@
+{
+  "name": "pl_master",
+  "properties": {
+    "parameters": {
+      "account": {
+        "type": "String",
+        "defaultValue": "stcarebridgedev"
+      },
+      "batch_id_override": {
+        "type": "String",
+        "defaultValue": ""
+      }
+    },
+    "variables": {
+      "batch_id": {
+        "type": "String"
+      },
+      "ingest_date": {
+        "type": "String"
+      }
+    },
+    "concurrency": 1,
+    "activities": [
+      {
+        "name": "SetBatchId",
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "batch_id",
+          "value": {
+            "value": "@if(empty(pipeline().parameters.batch_id_override),pipeline().RunId,pipeline().parameters.batch_id_override)",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "SetIngestDate",
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "ingest_date",
+          "value": {
+            "value": "@formatDateTime(pipeline().TriggerTime,'yyyy-MM-dd')",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "GetSources",
+        "type": "Lookup",
+        "dependsOn": [
+          {
+            "activity": "SetBatchId",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "SetIngestDate",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT * FROM ctl.source_config WHERE enabled = 1"
+          },
+          "dataset": {
+            "referenceName": "ds_sql_control",
+            "type": "DatasetReference"
+          },
+          "firstRowOnly": false
+        }
+      },
+      {
+        "name": "ForEachSource",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "GetSources",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('GetSources').output.value",
+            "type": "Expression"
+          },
+          "batchCount": 4,
+          "activities": [
+            {
+              "name": "IngestOne",
+              "type": "ExecutePipeline",
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "pl_ingest_source",
+                  "type": "PipelineReference"
+                },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "source": {
+                    "value": "@item()",
+                    "type": "Expression"
+                  },
+                  "batch_id": {
+                    "value": "@variables('batch_id')",
+                    "type": "Expression"
+                  },
+                  "ingest_date": {
+                    "value": "@variables('ingest_date')",
+                    "type": "Expression"
+                  },
+                  "account": {
+                    "value": "@pipeline().parameters.account",
+                    "type": "Expression"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Bronze",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "ForEachSource",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "ls_databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "notebookPath": "/Repos/carebridge/databricks/01_bronze",
+          "baseParameters": {
+            "batch_id": {
+              "value": "@variables('batch_id')",
+              "type": "Expression"
+            },
+            "ingest_date": {
+              "value": "@variables('ingest_date')",
+              "type": "Expression"
+            },
+            "account": {
+              "value": "@pipeline().parameters.account",
+              "type": "Expression"
+            }
+          }
+        }
+      },
+      {
+        "name": "Silver",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "ls_databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "notebookPath": "/Repos/carebridge/databricks/02_silver",
+          "baseParameters": {
+            "batch_id": {
+              "value": "@variables('batch_id')",
+              "type": "Expression"
+            },
+            "ingest_date": {
+              "value": "@variables('ingest_date')",
+              "type": "Expression"
+            },
+            "account": {
+              "value": "@pipeline().parameters.account",
+              "type": "Expression"
+            }
+          }
+        }
+      },
+      {
+        "name": "Scd2",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "ls_databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "notebookPath": "/Repos/carebridge/databricks/03_scd2",
+          "baseParameters": {
+            "batch_id": {
+              "value": "@variables('batch_id')",
+              "type": "Expression"
+            },
+            "ingest_date": {
+              "value": "@variables('ingest_date')",
+              "type": "Expression"
+            },
+            "account": {
+              "value": "@pipeline().parameters.account",
+              "type": "Expression"
+            }
+          }
+        }
+      },
+      {
+        "name": "Gold",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "Scd2",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "ls_databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "notebookPath": "/Repos/carebridge/databricks/04_gold",
+          "baseParameters": {
+            "batch_id": {
+              "value": "@variables('batch_id')",
+              "type": "Expression"
+            },
+            "ingest_date": {
+              "value": "@variables('ingest_date')",
+              "type": "Expression"
+            },
+            "account": {
+              "value": "@pipeline().parameters.account",
+              "type": "Expression"
+            }
+          }
+        }
+      },
+      {
+        "name": "CommitWatermarks",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "ls_sql_control",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "storedProcedureName": "ctl.usp_commit_watermarks",
+          "storedProcedureParameters": {
+            "batch_id": {
+              "value": {
+                "value": "@variables('batch_id')",
+                "type": "Expression"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

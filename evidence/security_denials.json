@@ -1,0 +1,44 @@
+[
+  {
+    "attempt": "analyst reads landing",
+    "outcome": "DENIED",
+    "detail": "grp-analyst-readonly is denied read on zone 'landing'"
+  },
+  {
+    "attempt": "analyst reads bronze",
+    "outcome": "DENIED",
+    "detail": "grp-analyst-readonly is denied read on zone 'bronze'"
+  },
+  {
+    "attempt": "analyst reads silver",
+    "outcome": "DENIED",
+    "detail": "grp-analyst-readonly is denied read on zone 'silver'"
+  },
+  {
+    "attempt": "analyst reads serving",
+    "outcome": "ALLOWED"
+  },
+  {
+    "attempt": "SELECT COUNT(*) FROM fact_visit",
+    "outcome": "ALLOWED"
+  },
+  {
+    "attempt": "SELECT full_name FROM dim_patient_history",
+    "outcome": "DENIED",
+    "detail": "no such column: full_name"
+  },
+  {
+    "attempt": "DELETE FROM fact_billing",
+    "outcome": "DENIED",
+    "detail": "not authorized"
+  },
+  {
+    "attempt": "SELECT * FROM sqlite_master",
+    "outcome": "DENIED",
+    "detail": "access to sqlite_master.type is prohibited"
+  },
+  {
+    "attempt": "sensitive columns present in serving output",
+    "outcome": "NONE"
+  }
+]

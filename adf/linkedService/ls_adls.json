@@ -1,0 +1,14 @@
+{
+  "name": "ls_adls",
+  "properties": {
+    "type": "AzureBlobFS",
+    "parameters": {
+      "account": {
+        "type": "String"
+      }
+    },
+    "typeProperties": {
+      "url": "https://@{linkedService().account}.dfs.core.windows.net"
+    }
+  }
+}

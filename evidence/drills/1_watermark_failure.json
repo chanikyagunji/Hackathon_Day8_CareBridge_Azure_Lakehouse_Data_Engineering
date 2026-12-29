@@ -1,0 +1,39 @@
+{
+  "drill": "1_watermark_failure",
+  "result": "PASS",
+  "injected": "simulated transformation failure",
+  "last_good_watermarks": {
+    "patients": "2026-10-27 22:00:00",
+    "appointments": "2026-12-27 13:13:00",
+    "partner_appointments": "27/12/2026 06:46",
+    "visits": "2026-12-27 12:53:00",
+    "billing": "2026-12-27 13:33:00",
+    "payments": "2026-12-27 14:28:00"
+  },
+  "wrongly_advanced_watermarks": {
+    "patients": "2026-12-28 23:00:00",
+    "appointments": "2026-12-28 20:39:00",
+    "partner_appointments": "28/12/2026 14:28",
+    "visits": "2026-12-28 20:44:00",
+    "billing": "2026-12-28 21:09:00",
+    "payments": "2026-12-28 22:04:00"
+  },
+  "rows_next_run_would_extract_when_broken": {
+    "patients": 0,
+    "appointments": 0,
+    "partner_appointments": 0,
+    "visits": 0,
+    "billing": 0,
+    "payments": 0
+  },
+  "rows_extracted_after_reset": {
+    "patients": 50,
+    "appointments": 263,
+    "partner_appointments": 37,
+    "visits": 300,
+    "billing": 335,
+    "payments": 283
+  },
+  "keys_match_clean_run": true,
+  "net_revenue_matches": true
+}

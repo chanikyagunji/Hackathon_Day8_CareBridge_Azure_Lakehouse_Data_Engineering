@@ -1,0 +1,418 @@
+{
+  "name": "pl_ingest_source",
+  "properties": {
+    "parameters": {
+      "source": {
+        "type": "Object"
+      },
+      "batch_id": {
+        "type": "String"
+      },
+      "ingest_date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "GetWindow",
+        "type": "Lookup",
+        "policy": {
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "timeout": "0.01:00:00"
+        },
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderStoredProcedureName": "ctl.usp_get_window",
+            "storedProcedureParameters": {
+              "source_name": {
+                "value": {
+                  "value": "@pipeline().parameters.source.source_name",
+                  "type": "Expression"
+                }
+              },
+              "batch_id": {
+                "value": {
+                  "value": "@pipeline().parameters.batch_id",
+                  "type": "Expression"
+                }
+              }
+            }
+          },
+          "dataset": {
+            "referenceName": "ds_sql_control",
+            "type": "DatasetReference"
+          }
+        }
+      },
+      {
+        "name": "BySourceType",
+        "type": "Switch",
+        "dependsOn": [
+          {
+            "activity": "GetWindow",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "on": {
+            "value": "@pipeline().parameters.source.source_type",
+            "type": "Expression"
+          },
+          "cases": [
+            {
+              "value": "sql",
+              "activities": [
+                {
+                  "name": "CopySqlWindow",
+                  "type": "Copy",
+                  "policy": {
+                    "retry": 2,
+                    "retryIntervalInSeconds": 60,
+                    "timeout": "0.01:00:00"
+                  },
+                  "inputs": [
+                    {
+                      "referenceName": "ds_sql_source",
+                      "type": "DatasetReference"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "referenceName": "ds_landing_csv",
+                      "type": "DatasetReference",
+                      "parameters": {
+                        "account": {
+                          "value": "@pipeline().parameters.account",
+                          "type": "Expression"
+                        },
+                        "folder": {
+                          "value": "@concat('source=',pipeline().parameters.source.source_name,'/ingest_date=',pipeline().parameters.ingest_date,'/batch_id=',pipeline().parameters.batch_id)",
+                          "type": "Expression"
+                        },
+                        "file": "extract.csv"
+                      }
+                    }
+                  ],
+                  "typeProperties": {
+                    "source": {
+                      "type": "AzureSqlSource",
+                      "sqlReaderQuery": {
+                        "value": "@concat('SELECT * FROM ',pipeline().parameters.source.source_object,if(equals(pipeline().parameters.source.load_type,'full'),'',concat(' WHERE ',pipeline().parameters.source.watermark_column,' > ''',activity('GetWindow').output.firstRow.window_start,''' AND ',pipeline().parameters.source.watermark_column,' <= ''',activity('GetWindow').output.firstRow.window_end,'''')))",
+                        "type": "Expression"
+                      }
+                    },
+                    "sink": {
+                      "type": "DelimitedTextSink"
+                    }
+                  }
+                },
+                {
+                  "name": "LogSqlOk",
+                  "type": "SqlServerStoredProcedure",
+                  "dependsOn": [
+                    {
+                      "activity": "CopySqlWindow",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ],
+                  "linkedServiceName": {
+                    "referenceName": "ls_sql_control",
+                    "type": "LinkedServiceReference"
+                  },
+                  "typeProperties": {
+                    "storedProcedureName": "ctl.usp_log_run",
+                    "storedProcedureParameters": {
+                      "run_id": {
+                        "value": {
+                          "value": "@pipeline().RunId",
+                          "type": "Expression"
+                        }
+                      },
+                      "batch_id": {
+                        "value": {
+                          "value": "@pipeline().parameters.batch_id",
+                          "type": "Expression"
+                        }
+                      },
+                      "source_name": {
+                        "value": {
+                          "value": "@pipeline().parameters.source.source_name",
+                          "type": "Expression"
+                        }
+                      },
+                      "status": {
+                        "value": "SUCCEEDED"
+                      },
+                      "rows_copied": {
+                        "value": {
+                          "value": "@string(activity('CopySqlWindow').output.rowsCopied)",
+                          "type": "Expression"
+                        }
+                      },
+                      "error_message": {
+                        "value": null
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "LogSqlFail",
+                  "type": "SqlServerStoredProcedure",
+                  "dependsOn": [
+                    {
+                      "activity": "CopySqlWindow",
+                      "dependencyConditions": [
+                        "Failed"
+                      ]
+                    }
+                  ],
+                  "linkedServiceName": {
+                    "referenceName": "ls_sql_control",
+                    "type": "LinkedServiceReference"
+                  },
+                  "typeProperties": {
+                    "storedProcedureName": "ctl.usp_log_run",
+                    "storedProcedureParameters": {
+                      "run_id": {
+                        "value": {
+                          "value": "@pipeline().RunId",
+                          "type": "Expression"
+                        }
+                      },
+                      "batch_id": {
+                        "value": {
+                          "value": "@pipeline().parameters.batch_id",
+                          "type": "Expression"
+                        }
+                      },
+                      "source_name": {
+                        "value": {
+                          "value": "@pipeline().parameters.source.source_name",
+                          "type": "Expression"
+                        }
+                      },
+                      "status": {
+                        "value": "FAILED"
+                      },
+                      "rows_copied": {
+                        "value": "0"
+                      },
+                      "error_message": {
+                        "value": {
+                          "value": "@activity('CopySqlWindow').error.message",
+                          "type": "Expression"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "FailSql",
+                  "type": "Fail",
+                  "dependsOn": [
+                    {
+                      "activity": "LogSqlFail",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ],
+                  "typeProperties": {
+                    "message": "SQL copy failed",
+                    "errorCode": "INGEST_SQL"
+                  }
+                }
+              ]
+            },
+            {
+              "value": "file",
+              "activities": [
+                {
+                  "name": "CopyFile",
+                  "type": "Copy",
+                  "policy": {
+                    "retry": 2,
+                    "retryIntervalInSeconds": 60,
+                    "timeout": "0.01:00:00"
+                  },
+                  "inputs": [
+                    {
+                      "referenceName": "ds_filedrop_csv",
+                      "type": "DatasetReference",
+                      "parameters": {
+                        "account": {
+                          "value": "@pipeline().parameters.account",
+                          "type": "Expression"
+                        },
+                        "folder": {
+                          "value": "@pipeline().parameters.source.source_object",
+                          "type": "Expression"
+                        },
+                        "file": {
+                          "value": "@concat(pipeline().parameters.ingest_date,'.csv')",
+                          "type": "Expression"
+                        }
+                      }
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "referenceName": "ds_landing_csv",
+                      "type": "DatasetReference",
+                      "parameters": {
+                        "account": {
+                          "value": "@pipeline().parameters.account",
+                          "type": "Expression"
+                        },
+                        "folder": {
+                          "value": "@concat('source=',pipeline().parameters.source.source_name,'/ingest_date=',pipeline().parameters.ingest_date,'/batch_id=',pipeline().parameters.batch_id)",
+                          "type": "Expression"
+                        },
+                        "file": "extract.csv"
+                      }
+                    }
+                  ],
+                  "typeProperties": {
+                    "source": {
+                      "type": "DelimitedTextSource"
+                    },
+                    "sink": {
+                      "type": "DelimitedTextSink"
+                    }
+                  }
+                },
+                {
+                  "name": "LogFileOk",
+                  "type": "SqlServerStoredProcedure",
+                  "dependsOn": [
+                    {
+                      "activity": "CopyFile",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ],
+                  "linkedServiceName": {
+                    "referenceName": "ls_sql_control",
+                    "type": "LinkedServiceReference"
+                  },
+                  "typeProperties": {
+                    "storedProcedureName": "ctl.usp_log_run",
+                    "storedProcedureParameters": {
+                      "run_id": {
+                        "value": {
+                          "value": "@pipeline().RunId",
+                          "type": "Expression"
+                        }
+                      },
+                      "batch_id": {
+                        "value": {
+                          "value": "@pipeline().parameters.batch_id",
+                          "type": "Expression"
+                        }
+                      },
+                      "source_name": {
+                        "value": {
+                          "value": "@pipeline().parameters.source.source_name",
+                          "type": "Expression"
+                        }
+                      },
+                      "status": {
+                        "value": "SUCCEEDED"
+                      },
+                      "rows_copied": {
+                        "value": {
+                          "value": "@string(activity('CopyFile').output.rowsCopied)",
+                          "type": "Expression"
+                        }
+                      },
+                      "error_message": {
+                        "value": null
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "LogFileFail",
+                  "type": "SqlServerStoredProcedure",
+                  "dependsOn": [
+                    {
+                      "activity": "CopyFile",
+                      "dependencyConditions": [
+                        "Failed"
+                      ]
+                    }
+                  ],
+                  "linkedServiceName": {
+                    "referenceName": "ls_sql_control",
+                    "type": "LinkedServiceReference"
+                  },
+                  "typeProperties": {
+                    "storedProcedureName": "ctl.usp_log_run",
+                    "storedProcedureParameters": {
+                      "run_id": {
+                        "value": {
+                          "value": "@pipeline().RunId",
+                          "type": "Expression"
+                        }
+                      },
+                      "batch_id": {
+                        "value": {
+                          "value": "@pipeline().parameters.batch_id",
+                          "type": "Expression"
+                        }
+                      },
+                      "source_name": {
+                        "value": {
+                          "value": "@pipeline().parameters.source.source_name",
+                          "type": "Expression"
+                        }
+                      },
+                      "status": {
+                        "value": "FAILED"
+                      },
+                      "rows_copied": {
+                        "value": "0"
+                      },
+                      "error_message": {
+                        "value": {
+                          "value": "@activity('CopyFile').error.message",
+                          "type": "Expression"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "FailFile",
+                  "type": "Fail",
+                  "dependsOn": [
+                    {
+                      "activity": "LogFileFail",
+                      "dependencyConditions": [
+                        "Succeeded"
+                      ]
+                    }
+                  ],
+                  "typeProperties": {
+                    "message": "File copy failed",
+                    "errorCode": "INGEST_FILE"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "ds_landing_csv",
+  "properties": {
+    "type": "DelimitedText",
+    "linkedServiceName": {
+      "referenceName": "ls_adls",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "account": {
+          "value": "@dataset().account",
+          "type": "Expression"
+        }
+      }
+    },
+    "parameters": {
+      "account": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "landing",
+        "folderPath": {
+          "value": "@dataset().folder",
+          "type": "Expression"
+        },
+        "fileName": {
+          "value": "@dataset().file",
+          "type": "Expression"
+        }
+      },
+      "firstRowAsHeader": true,
+      "columnDelimiter": ",",
+      "quoteChar": "\"",
+      "escapeChar": "\""
+    }
+  }
+}

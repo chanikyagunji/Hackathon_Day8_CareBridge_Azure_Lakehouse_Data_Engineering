@@ -1,0 +1,23 @@
+{
+  "name": "tr_daily",
+  "properties": {
+    "type": "ScheduleTrigger",
+    "runtimeState": "Stopped",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2027-01-01T01:00:00",
+        "timeZone": "India Standard Time"
+      }
+    },
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "pl_master",
+          "type": "PipelineReference"
+        }
+      }
+    ]
+  }
+}

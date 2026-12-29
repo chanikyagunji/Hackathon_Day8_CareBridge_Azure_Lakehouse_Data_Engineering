@@ -1,0 +1,14 @@
+{
+  "name": "ls_keyvault",
+  "properties": {
+    "type": "AzureKeyVault",
+    "parameters": {
+      "vault": {
+        "type": "String"
+      }
+    },
+    "typeProperties": {
+      "baseUrl": "https://@{linkedService().vault}.vault.azure.net/"
+    }
+  }
+}

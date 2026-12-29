@@ -1,0 +1,9 @@
+clinic_id,clinic_name,city,region,effective_from,effective_to
+C01,CareBridge Clinic 1,Nellore,SOUTH,2020-01-01 00:00:00,
+C02,CareBridge Clinic 2,Chittoor,EAST,2020-01-01 00:00:00,
+C03,CareBridge Clinic 3,Kadapa,SOUTH,2020-01-01 00:00:00,2026-12-28 08:00:00
+C04,CareBridge Clinic 4,Vellore,EAST,2020-01-01 00:00:00,
+C05,CareBridge Clinic 5,Tirupati,SOUTH,2020-01-01 00:00:00,
+C06,CareBridge Clinic 6,Nellore,EAST,2020-01-01 00:00:00,
+C07,CareBridge Clinic 7,Chittoor,SOUTH,2020-01-01 00:00:00,
+C08,CareBridge Clinic 8,Kadapa,EAST,2020-01-01 00:00:00,

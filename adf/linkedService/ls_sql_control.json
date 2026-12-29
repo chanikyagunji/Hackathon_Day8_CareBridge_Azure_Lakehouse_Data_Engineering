@@ -1,0 +1,19 @@
+{
+  "name": "ls_sql_control",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "connectionString": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "referenceName": "ls_keyvault",
+          "type": "LinkedServiceReference",
+          "parameters": {
+            "vault": "kv-carebridge-dev"
+          }
+        },
+        "secretName": "sql-control-connection"
+      }
+    }
+  }
+}
